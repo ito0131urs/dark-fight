@@ -74,7 +74,7 @@ textarea{width:90%;height:60px;font-size:16px;-webkit-user-select:text;user-sele
 <button class="b" id="dash" style="right:142px;bottom:24px;width:64px;height:64px">回避</button>
 <button class="b" id="swap" style="right:128px;bottom:100px;width:60px;height:60px;font-size:24px">→</button>
 <button class="b" id="bike" style="right:44px;top:10px;width:56px;height:56px">バイク</button>
-<button class="b" id="menu" style="right:112px;top:12px;width:40px;height:40px">☰</button>
+<button class="b" id="menu" style="right:112px;top:12px;width:40px;height:40px">☰</button><button class="b" id="mapb" style="right:164px;top:12px;width:56px;height:40px;border-radius:20px">マップ</button>
 <button class="b" id="acc" style="right:44px;bottom:26px;width:88px;height:88px">アクセル</button>
 <button class="b" id="brk" style="right:142px;bottom:24px;width:64px;height:64px">ブレーキ</button>
 <button class="b" id="dft" style="right:128px;bottom:100px;width:66px;height:66px">ドリフト</button>
@@ -608,6 +608,12 @@ if(t==3){q.txt='泣いている迷子を見つけよう';radio('うちの子が�
 q.pil=pillar(q.x,q.z,'#30e8ff');q.objs.push(q.pil);Q=q}
 function qGoal(x,z,c,txt){Q.x=x;Q.z=z;Q.pil.position.x=x;Q.pil.position.z=z;Q.pil.material.color.set(c);Q.txt=txt;Q.step=1;tone(700,1100,.15,.12)}
 function qDone(){var r=800+Q.t*250+(ST===null?0:ST*200);qN++;S.coin+=r;earn+=r;hp=Math.min(maxHp(),hp+maxHp()*.25);ko('救出成功');feed('依頼達成 +'+r+'コイン');tone(520,780,.2,.15);setTimeout(function(){tone(780,1180,.3,.15)},130);radio('ありがとう…！ あなたのおかげで助かりました！','住民');for(var j=0;j<10;j++)cloud(Q.who.x+(Math.random()-.5)*2,.5+Math.random()*2,Q.who.z+(Math.random()-.5)*2,'#7dffb0',.5,.9,1.5,0,true,.8);var w=Q.who;qEnd();w.mode='happy';w.ht=3;qWait=5;save()}
+function drawMap(){var cv=$('mapc'),x=cv.getContext('2d'),N=cv.width,k=N/300,px=function(v){return(v+150)*k};x.fillStyle='#10131c';x.fillRect(0,0,N,N);x.strokeStyle=CITY[curCity].fog;x.lineWidth=9*k;RD.forEach(function(r){x.beginPath();x.moveTo(px(r),0);x.lineTo(px(r),N);x.moveTo(0,px(r));x.lineTo(N,px(r));x.stroke()});
+function dot(a,b,c,r){x.fillStyle=c;x.beginPath();x.arc(px(a),px(b),r,0,7);x.fill()}
+civs.forEach(function(c){dot(c.x,c.z,'#7dffb0',2)});ens.forEach(function(e){dot(e.x,e.z,'#ff2a4a',e.boss?7:3.5)});if(Q)dot(Q.x,Q.z,'#ffe34a',6);
+x.save();x.translate(px(P.x),px(P.z));x.rotate(Math.PI-yaw);x.fillStyle='#fff';x.beginPath();x.moveTo(0,-9);x.lineTo(6,7);x.lineTo(-6,7);x.closePath();x.fill();x.restore()}
+function openMap(){var locked=ST!==null||MU!==null;show('<h3>マップ　'+CITY[curCity].n+'</h3><div style="display:flex;gap:14px;justify-content:center;align-items:center"><canvas id="mapc" width="300" height="300" style="width:230px;height:230px;border:2px solid #fff5;border-radius:8px"></canvas><div style="width:250px">'+CITY.map(function(c,i){return'<button data-c="'+i+'" class="'+(i==curCity?'s':'')+'" style="display:block;width:100%;margin:4px 0'+(locked&&i!=curCity?';opacity:.4':'')+'">'+c.n+(i==curCity?'（現在地）':'')+'<br><span style="font-size:11px">'+c.d+'</span></button>'}).join('')+'</div></div><p style="font-size:11px">'+(locked?'ストーリーと無双モード中は移動できません':'市をタップすると瞬間移動')+'　白=自分　赤=敵　黄=依頼　緑=住民</p><button class="g" id="bk">もどる</button>');$('ov').scrollTop=0;drawMap();on('#bk',play);on('[data-c]',function(e){var i=+e.dataset.c;if(!locked&&i!=curCity)travel(i)})}
+function travel(i){S.city=i;save();setCity(i);ens.forEach(function(e){sc.remove(e.m)});buls.forEach(function(b){sc.remove(b.m)});ens=[];buls=[];chain=[];bubClear();P.x=0;P.z=45;yaw=Math.PI;py=0;vy=0;if(riding)bm.position.set(P.x,0,P.z),bk.s=bk.vx=bk.vz=0,bk.h=yaw;else bm.position.set(2.8,0,43);padReset();townSet();play();wave--;spawnWave();ko(CITY[i].n);noise(.7,.4,1200);tone(200,1400,.5,.2);shock(P.x,.22,P.z,'#40e0ff',10);for(var j=0;j<14;j++)cloud(P.x+(Math.random()-.5)*2,Math.random()*3,P.z+(Math.random()-.5)*2,'#80e8ff',.8,.6,2,0,true,.8);radio(CITY[i].n+'に到着。'+CITY[i].d+'よ')}
 function townTick(d){if(MU!==null)return;
 civs.forEach(function(c){var u=c.m.userData,dp=Math.hypot(P.x-c.x,P.z-c.z),amt=0,y=0;
 if(c.mode=='walk'){var foe=null;ens.forEach(function(e){if(!foe&&Math.hypot(e.x-c.x,e.z-c.z)<9)foe=e});var sp=1.3;if(foe){c.dir=Math.atan2(c.x-foe.x,c.z-foe.z);sp=4.5}if(move(c,Math.sin(c.dir)*sp*d,Math.cos(c.dir)*sp*d,.35))c.dir+=1.6+Math.random();if(Math.random()<d*.12)c.dir+=(Math.random()-.5)*2;amt=foe?1:.55;c.m.rotation.y=c.dir}
@@ -795,8 +801,8 @@ vv.onpointerup=vv.onpointercancel=vv.onlostpointercapture=vend;
 b.onpointermove=function(e){if(!s||e.pointerId!==s.id||(i!='fire'&&i!='acc')||state!='play')return;var p=pt(e),dx=p.x-s.x,dy=p.y-s.y;if(Math.abs(dx)+Math.abs(dy)<1)return;turn(dx*1.3,dy*1.3);s.x=p.x;s.y=p.y;dragT=Date.now()};
 end(b,function(){hold[i]=false;s=null})});
 function tapb(i,fn){$(i).onpointerdown=function(e){e.preventDefault();au();if(state=='play')fn()}}
-tapb('dash',function(){if(dashCd<=0){dashT=.22;dashCd=1;noise(.25,.15,900)}});tapb('swap',function(){if(S.load.length<2)return say('銃は装備画面で追加できます');S.cur=S.load[(S.load.indexOf(S.cur)+1)%S.load.length];setGun(pm,S.cur);$('gi').src=icon('gun',S.cur);noise(.08,.2,3000);say(GUN[S.cur][0])});tapb('bike',toggleBike);tapb('jump',jump);tapb('ult',ult);tapb('menu',function(){title('一時停止中')});
-['v','pad','ult','jump','fire','acc','brk','dft','dash','swap','bike','menu','fx'].forEach(function(i){['touchstart','touchmove'].forEach(function(n){$(i).addEventListener(n,function(e){e.preventDefault()},{passive:false})})});
+tapb('mapb',openMap);tapb('dash',function(){if(dashCd<=0){dashT=.22;dashCd=1;noise(.25,.15,900)}});tapb('swap',function(){if(S.load.length<2)return say('銃は装備画面で追加できます');S.cur=S.load[(S.load.indexOf(S.cur)+1)%S.load.length];setGun(pm,S.cur);$('gi').src=icon('gun',S.cur);noise(.08,.2,3000);say(GUN[S.cur][0])});tapb('bike',toggleBike);tapb('jump',jump);tapb('ult',ult);tapb('menu',function(){title('一時停止中')});
+['v','pad','ult','jump','fire','acc','brk','dft','dash','swap','bike','menu','mapb','fx'].forEach(function(i){['touchstart','touchmove'].forEach(function(n){$(i).addEventListener(n,function(e){e.preventDefault()},{passive:false})})});
 window.addEventListener('resize',layout);window.addEventListener('orientationchange',function(){setTimeout(layout,300)});
 window.addEventListener('pagehide',save);document.addEventListener('visibilitychange',function(){if(document.hidden){save();hold={};if(state=='play')title('一時停止中')}});
 layout();
