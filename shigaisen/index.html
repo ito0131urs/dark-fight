@@ -589,14 +589,14 @@ function tabs(cur,noSkin){return'<div>'+Object.keys(CAT).filter(function(k){retu
 function card(k,i,extra,attr,cls,delay){var it=CAT[k][1][i];return'<div class="c '+(k=='gun'?'gn ':'')+(cls||'')+'" '+attr+' style="border-color:'+RC[it[1]]+';animation-delay:'+(delay||0)+'s"><img src="'+icon(k,i)+'"><b style="color:'+RC[it[1]]+'">'+RN[it[1]]+'</b> '+it[0]+'<br>'+extra+'</div>'}
 function lv(i){return S.own.gun[i]||1}
 function upCost(i){return lv(i)*200*(GUN[i][1]+1)}
-function upBox(){var i=S.cur,l=lv(i),g=GUN[i],pw=function(n){return Math.round(g[3]*g[4]*(1+(n-1)*.1))},max=l>=20;return'<p><b>'+g[0]+'</b>　Lv'+l+(max?' (MAX)':'')+'<br>威力 <b style="color:#fde68a">'+pw(l)+'</b>'+(max?'':' → '+pw(l+1))+'　コイン '+S.coin+'</p>'+(max?'':'<button class="g" data-up="1">レベルアップ　◆'+upCost(i)+'</button>')}
+function upBox(){var i=S.cur,l=lv(i),g=GUN[i],pw=function(n){return Math.round(g[3]*g[4]*(1+(n-1)*.1))},max=l>=50;return'<p><b>'+g[0]+'</b>　Lv'+l+(max?' (MAX)':'')+'<br>威力 <b style="color:#fde68a">'+pw(l)+'</b>'+(max?'':' → '+pw(l+1))+'　コイン '+S.coin+'</p>'+(max?'':'<button class="g" data-up="1">レベルアップ　◆'+upCost(i)+'</button>')}
 function stat(k,i){var it=CAT[k][1][i];return k=='gun'?'Lv'+lv(i)+' 威力'+Math.round(it[3]*it[4]*(1+((S.own.gun[i]||1)-1)*.1)):k=='armor'?'体力+'+it[2]:k=='bike'?'速さ'+it[2]:''}
 function equip(k,note){var keep=$('ov').scrollTop,h='';if(k=='gun'){h+='<div style="text-align:left">装備中 ';for(var j=0;j<3;j++){var w=S.load[j];h+=w===undefined?'<button style="width:96px;height:52px;opacity:.4">空き</button>':'<button data-u="'+w+'" style="width:96px;height:52px;padding:0"><img src="'+icon('gun',w)+'" style="width:90px"></button>'}h+='</div>'}
 h+='<h3>装備</h3>'+tabs(k)+(k=='gun'?'<img src="'+icon('gun',S.cur)+'" style="width:90%;max-width:400px;background:linear-gradient(#3a4254,#141926);border-radius:10px">'+upBox():'')+'<p>'+(note||(k=='gun'?'銃をタップして選ぶと強化できる。3つまで装備（左上をタップで外す）':'タップして装備'))+'</p><div class="cs">';
 CAT[k][1].forEach(function(_,i){var has=S.own[k][i],on_=k=='gun'?S.load.indexOf(i)>=0:S.eq[k]==i;h+=card(k,i,has?(on_?'✔装備中':stat(k,i)):'🔒未入手','data-i="'+i+'"')});
 show(h+'</div><button id="bk">もどる</button>');$('ov').scrollTop=keep;on('#bk',function(){title()});on('[data-t]',function(e){$('ov').scrollTop=0;equip(e.dataset.t)});
 function done(m){if(S.load.indexOf(S.cur)<0)S.cur=S.load[0];save();IC={};rebuild();equip(k,m)}
-on('[data-up]',function(){var i=S.cur,c=upCost(i);if(lv(i)>=20)return;if(S.coin<c)return done('コインが足りない！ 戦って集めよう');S.coin-=c;S.own.gun[i]=lv(i)+1;au();tone(300,1200,.35,.15);noise(.2,.15,5000);done('✦ '+GUN[i][0]+' が Lv'+lv(i)+' になった！')});
+on('[data-up]',function(){var i=S.cur,c=upCost(i);if(lv(i)>=50)return;if(S.coin<c)return done('コインが足りない！ 戦って集めよう');S.coin-=c;S.own.gun[i]=lv(i)+1;au();tone(300,1200,.35,.15);noise(.2,.15,5000);done('✦ '+GUN[i][0]+' が Lv'+lv(i)+' になった！')});
 on('[data-u]',function(e){if(S.load.length>1)S.load.splice(S.load.indexOf(+e.dataset.u),1);done()});
 on('[data-i]',function(e){var i=+e.dataset.i;if(!S.own[k][i])return;if(k!='gun')S.eq[k]=i;else if(S.load.indexOf(i)<0){if(S.load.length>=3)return done('3つまで！ 左上の銃を外してね');S.load.push(i);S.cur=i}else S.cur=i;done();if(k=='gun')$('ov').scrollTop=0})}
 function gacha(k){if(k=='skin')k='gun';var L=CAT[k][1],top=L.map(function(_,i){return i}).sort(function(a,b){return L[b][1]-L[a][1]}).slice(0,3);
