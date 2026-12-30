@@ -505,7 +505,7 @@ function sparks(x,y,z,c,n,s){for(var i=0;i<n&&fx.length<170;i++){var m=new T.Mes
 function boom(x,y,z,s){bl.position.set(x,y+1,z);blT=.35;cloud(x,y,z,'#fff2b0',2*s,.15,0,14*s,true,1);for(var i=0;i<7;i++)cloud(x+(Math.random()-.5)*2*s,y+Math.random()*s,z+(Math.random()-.5)*2*s,i%2?'#ff7a1a':'#ffb52e',1.6*s,.35+Math.random()*.2,2,3*s,true,.9);for(var i=0;i<7;i++)cloud(x+(Math.random()-.5)*2*s,y,z+(Math.random()-.5)*2*s,'#1b1a19',1.5*s,1+Math.random(),1.6,1.8*s,false,.6);sparks(x,y,z,'#ffb040',18,.08);noise(.8,.7,500);tone(90,30,.6,.3);var k=Math.max(0,1-Math.hypot(x-P.x,z-P.z)/40);shake=Math.max(shake,.45*k*s)}
 function maxHp(){return 500+ARM[S.eq.armor][2]}
 function damage(e,d){if(e.hp<=0)return;e.hp-=d;hmT=.12;$('hm').style.color=e.hp<=0?'#ff3b2a':'#fff';splash(e.x,1.35*e.s,e.z,3,.6);
-if(e.hp<=0){ens.splice(ens.indexOf(e),1);kills++;var c=e.boss?2000+(ST===null?0:ST*500):120;S.coin+=c;earn+=c;hp=Math.min(maxHp(),hp+(e.boss?200:15));combo=comboT>0?combo+1:1;comboT=3;feed(e.boss?'★ 指揮官撃破 +'+c:(combo>1?combo+' 連続撃破！ ':'撃破 ')+'+'+c);tone(880,1400,.12,.1);
+if(e.hp<=0){ens.splice(ens.indexOf(e),1);kills++;var c=e.boss?Math.round(e.mhp*.6/100)*100:Math.round(e.mhp*.5/10)*10;S.coin+=c;earn+=c;hp=Math.min(maxHp(),hp+(e.boss?200:15));combo=comboT>0?combo+1:1;comboT=3;feed(e.boss?'★ 指揮官撃破 +'+c:(combo>1?combo+' 連続撃破！ ':'撃破 ')+'+'+c);tone(880,1400,.12,.1);
 splash(e.x,1.5*e.s,e.z,e.boss?60:30,e.boss?1.5:1);soak(e.x,1.5*e.s,e.z);if(e.boss)soak(e.x,2,e.z);screenBlood();noise(.3,.5,800);
 soul(e.x,1.2*e.s,e.z,e.boss);shock(e.x,.22,e.z,'#ff1838',e.boss?10:4.5);
 if(slowCd<=0||e.boss){slowT=e.boss?1.1:.35;slowCd=1.6;tone(300,60,.5,.15)}
