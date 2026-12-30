@@ -588,7 +588,7 @@ on('#ld',function(){try{var q=JSON.parse(atob(t.value.replace(/\s/g,'')));if(!q.
 function tabs(cur,noSkin){return'<div>'+Object.keys(CAT).filter(function(k){return!noSkin||k!='skin'}).map(function(k){return'<button data-t="'+k+'" class="'+(k==cur?'s':'')+'">'+CAT[k][0]+'</button>'}).join('')+'</div>'}
 function card(k,i,extra,attr,cls,delay){var it=CAT[k][1][i];return'<div class="c '+(k=='gun'?'gn ':'')+(cls||'')+'" '+attr+' style="border-color:'+RC[it[1]]+';animation-delay:'+(delay||0)+'s"><img src="'+icon(k,i)+'"><b style="color:'+RC[it[1]]+'">'+RN[it[1]]+'</b> '+it[0]+'<br>'+extra+'</div>'}
 function lv(i){return S.own.gun[i]||1}
-function upCost(i){return lv(i)*200*(GUN[i][1]+1)}
+function upCost(i){return(100+lv(i)*10)*(GUN[i][1]+1)}
 function upBox(){var i=S.cur,l=lv(i),g=GUN[i],pw=function(n){return Math.round(g[3]*g[4]*(1+(n-1)*.1))},max=l>=50;return'<p><b>'+g[0]+'</b>　Lv'+l+(max?' (MAX)':'')+'<br>威力 <b style="color:#fde68a">'+pw(l)+'</b>'+(max?'':' → '+pw(l+1))+'　コイン '+S.coin+'</p>'+(max?'':'<button class="g" data-up="1">レベルアップ　◆'+upCost(i)+'</button>')}
 function stat(k,i){var it=CAT[k][1][i];return k=='gun'?'Lv'+lv(i)+' 威力'+Math.round(it[3]*it[4]*(1+((S.own.gun[i]||1)-1)*.1)):k=='armor'?'体力+'+it[2]:k=='bike'?'速さ'+it[2]:''}
 function equip(k,note){var keep=$('ov').scrollTop,h='';if(k=='gun'){h+='<div style="text-align:left">装備中 ';for(var j=0;j<3;j++){var w=S.load[j];h+=w===undefined?'<button style="width:96px;height:52px;opacity:.4">空き</button>':'<button data-u="'+w+'" style="width:96px;height:52px;padding:0"><img src="'+icon('gun',w)+'" style="width:90px"></button>'}h+='</div>'}
